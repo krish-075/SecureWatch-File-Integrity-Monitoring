@@ -1,0 +1,65 @@
+
+services:
+
+  # SecureWatch Web Dashboard
+  web:
+    build: .
+    container_name: securewatch-web
+
+    env_file:
+      - .env
+
+    environment:
+      FLASK_DEBUG: "false"
+      COOKIE_SECURE: "false"
+      RATELIMIT_STORAGE_URI: "memory://"
+
+    command: >
+      sh -c "python -c 'from database import initialize_database; from app import initialize_audit_table; initialize_database(); initialize_audit_table()' &&
+      exec gunicorn --workers 1 --threads 4 --bind 0.0.0.0:5000 --access-logfile - --error-logfile - app:app"
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    volumes:
+      - ./data:/app/data
+      - ./monitored_files:/app/monitored_files
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/login', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+    restart: unless-stopped
+
+
+  # SecureWatch Monitoring Engine
+  monitor:
+    build: .
+    container_name: securewatch-monitor
+
+    env_file:
+      - .env
+
+    environment:
+      FIM_POLLING: "true"
+
+    command:
+      - python
+      - monitor.py
+
+    volumes:
+      - ./data:/app/data
+      - ./monitored_files:/app/monitored_files
+
+    depends_on:
+      web:
+        condition: service_healthy
+
+    restart: unless-stopped

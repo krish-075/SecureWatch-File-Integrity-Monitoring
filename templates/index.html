@@ -1,0 +1,99 @@
+
+{% extends "layout.html" %}
+
+{% block page_title %}Security Overview{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Welcome to SecureWatch</h2>
+    <p>Monitor file integrity and identify suspicious file activities.</p>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p>Monitored Files</p>
+        <h2 id="monitored-files-count">{{ stats.monitored_files }}</h2>
+        <span>Files in trusted baseline</span>
+    </div>
+
+    <div class="stat-card">
+        <p>Total Security Events</p>
+        <h2 id="total-events-count">{{ stats.total_events }}</h2>
+        <span>Recorded events</span>
+    </div>
+
+    <div class="stat-card critical">
+        <p>Critical Alerts</p>
+        <h2 id="critical-alerts-count">{{ stats.critical_alerts }}</h2>
+        <span>Critical severity events</span>
+    </div>
+
+    <div class="stat-card high">
+        <p>High Alerts</p>
+        <h2 id="high-alerts-count">{{ stats.high_alerts }}</h2>
+        <span>High severity events</span>
+    </div>
+
+</div>
+
+<div class="section-card">
+
+    <h3>Recent Security Events</h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Event</th>
+                    <th>File</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="recent-events-body">
+
+                {% for event in recent_events %}
+
+                <tr>
+                    <td>#{{ event.id }}</td>
+                    <td>{{ event.event_type }}</td>
+                    <td>{{ event.file_path }}</td>
+
+                    <td>
+                        <span class="badge {{ event.severity|lower }}">
+                            {{ event.severity }}
+                        </span>
+                    </td>
+
+                    <td>{{ event.status }}</td>
+                    <td>{{ event.timestamp }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No security events recorded yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="{{ url_for('alerts') }}" class="view-link">
+        View all alerts →
+    </a>
+
+</div>
+
+{% endblock %}

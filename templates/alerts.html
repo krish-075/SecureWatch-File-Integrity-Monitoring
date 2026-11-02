@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+
+{% block page_title %}Security Alerts{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Security Alerts</h2>
+    <p>Review and manage detected file integrity events.</p>
+</div>
+
+<div class="section-card">
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Event</th>
+                    <th>File</th>
+                    <th>Severity</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for event in events %}
+
+                <tr>
+
+                    <td>#{{ event.id }}</td>
+
+                    <td>{{ event.event_type }}</td>
+
+                    <td>{{ event.file_path }}</td>
+
+                    <td>
+                        <span class="badge {{ event.severity|lower }}">
+                            {{ event.severity }}
+                        </span>
+                    </td>
+
+                    <td>{{ event.timestamp }}</td>
+
+                    <td>{{ event.status }}</td>
+
+
+                    <td>
+                        <form <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            method="POST"
+                            action="{{ url_for('update_alert', event_id=event.id) }}"
+                            class="status-form"
+                            >
+
+                            <select name="status">
+                                <option value="NEW" {% if event.status=='NEW' %}selected{% endif %}>
+                                    New
+                                </option>
+
+                                <option value="INVESTIGATING" {% if event.status=='INVESTIGATING' %}selected{% endif %}>
+                                    Investigating
+                                </option>
+
+                                <option value="RESOLVED" {% if event.status=='RESOLVED' %}selected{% endif %}>
+                                    Resolved
+                                </option>
+                            </select>
+
+                            <button type="submit">Update</button>
+
+                        </form>
+
+                        {% if event.event_type in [
+                        "FILE MODIFIED",
+                        "UNTRACKED FILE MODIFIED",
+                        "NEW FILE CREATED",
+                        "FILE RECREATED"
+                        ] and event.status != "RESOLVED" %}
+
+
+                        {% if current_user.role == 'admin' %}
+
+                        <form <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            method="POST"
+                            action="{{ url_for('approve_alert', event_id=event.id) }}"
+                            class="approve-form"
+                            
+                            >
+
+                            <button type="submit">
+                                ✓ Approve Change
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No security alerts available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

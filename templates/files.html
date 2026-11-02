@@ -1,0 +1,62 @@
+
+{% extends "layout.html" %}
+
+{% block page_title %}Monitored Files{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Monitored Files</h2>
+    <p>Files registered in the trusted integrity baseline.</p>
+</div>
+
+<div class="section-card">
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>File Path</th>
+                    <th>SHA-256 Hash</th>
+                    <th>Size (Bytes)</th>
+                    <th>Last Modified</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for file in files %}
+
+                <tr>
+
+                    <td>{{ file.file_path }}</td>
+
+                    <td class="hash">
+                        {{ file.sha256[:16] }}...
+                    </td>
+
+                    <td>{{ file.size_bytes }}</td>
+
+                    <td>{{ file.modified_time }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No baseline files available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

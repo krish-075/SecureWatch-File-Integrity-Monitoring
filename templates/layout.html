@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureWatch | File Integrity Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2 class="logo">SecureWatch</h2>
+
+        <p class="sidebar-label">SECURITY MONITORING</p>
+
+        <a href="{{ url_for('dashboard') }}">Overview</a>
+
+        <a href="{{ url_for('files') }}">Monitored Files</a>
+
+        <a href="{{ url_for('alerts') }}">Security Alerts</a>
+
+        <div class="sidebar-footer">
+            File Integrity Monitoring
+            <br>
+            Version 1.0
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+                <p>File Integrity Monitoring System</p>
+            </div>
+
+           
+<div class="user-actions">
+
+    <span class="system-status">
+        ● SYSTEM ONLINE
+    </span>
+
+    <span class="user-info">
+        {{ current_user.username }}
+        ({{ current_user.role|upper }})
+    </span>
+
+    <form method="POST" action="{{ url_for('logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit" class="logout-button">
+            Logout
+        </button>
+
+    </form>
+
+</div>
+
+
+        </header>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <section class="page-content">
+
+            {% block content %}
+
+            {% endblock %}
+
+        </section>
+
+    </main>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"
+        defer></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+
+# Environment credentials
+.env
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Database and trusted baseline
+data/*.db
+data/baseline.json
+data/baseline.windows-backup.json
+
+# Test and monitored files
+monitored_files/*
+!monitored_files/.gitkeep
+
+# IDE settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
